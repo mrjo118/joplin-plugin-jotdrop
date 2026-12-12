@@ -525,9 +525,9 @@ async function pollChanges() {
 }
 
 function isMissingNoteError(error: unknown): boolean {
-	if (!error || typeof error !== 'object') return false;
-	const apiError = error as { httpCode?: number; message?: string };
-	return apiError.httpCode === 404 || apiError.message === 'Not Found' || apiError.message === 'Error: Not Found';
+	const apiError = (error && typeof error === 'object' ? error : {}) as { httpCode?: number; message?: string };
+	const message = typeof error === 'string' ? error : String(apiError.message || '');
+	return apiError.httpCode === 404 || /^(Error: )?Not Found\b/.test(message);
 }
 
 async function findBoardNoteId(): Promise<string | null> {

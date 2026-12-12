@@ -34,6 +34,7 @@ test('mobile editor starts with settings ready and recovers from transient board
           throw error;
         }
         if (boardNoteMode === 'not-found-message') throw new Error('Not Found');
+        if (boardNoteMode === 'not-found-string') throw 'Error: Not Found (Calling api.joplin.data.get) (Calling api.joplin.data.get)';
         return { id: path[1], body: boardNoteMode === 'board' ? '```jotdrop-board\nversion: 1\n```' : '', deleted_time: 0, parent_id: 'folder1' };
       }
       throw new Error(`Unexpected data request: ${path.join('/')}`);
@@ -130,11 +131,11 @@ test('mobile editor starts with settings ready and recovers from transient board
     await editorMessage({ type: 'load' });
     assert.equal(settings.get('boardNoteId'), 'synced-board', 'a verified in-memory ID is saved for the next startup');
 
-    for (const mode of ['not-found', 'not-found-message']) {
+    for (const mode of ['not-found', 'not-found-message', 'not-found-string']) {
       settings.set('boardNoteId', 'synced-board');
       boardNoteMode = mode;
       await editorMessage({ type: 'load' });
-      assert.equal(settings.get('boardNoteId'), '', 'a missing board note is forgotten so a new board can be created');
+      assert.equal(settings.get('boardNoteId'), '', `${mode}: a missing board note is forgotten so a new board can be created`);
     }
   } finally {
     globalThis.setInterval = originalSetInterval;
